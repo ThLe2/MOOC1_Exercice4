@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercice 4b — Mentions obligatoires & arbre de décision</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #1a1a1a;
+  }
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #fff;
+    padding: 28px 32px;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .header p {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+  .chapter-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .body {
+    padding: 32px;
+  }
+
+  /* ÉCRAN IDENTITÉ */
+  .identity-screen { text-align: center; padding: 20px 0; }
+  .identity-screen h2 { font-size: 20px; margin-bottom: 8px; color: #1e3c72; }
+  .identity-screen p { color: #555; margin-bottom: 28px; font-size: 14px; }
+  .form-group {
+    margin-bottom: 18px; text-align: left;
+    max-width: 420px; margin-left: auto; margin-right: auto;
+  }
+  .form-group label {
+    display: block; font-size: 13px; font-weight: 600;
+    color: #333; margin-bottom: 6px;
+  }
+  .form-group input {
+    width: 100%; padding: 12px 14px;
+    border: 2px solid #d4d9e0; border-radius: 8px;
+    font-size: 15px; transition: border-color 0.2s;
+  }
+  .form-group input:focus { outline: none; border-color: #2a5298; }
+  .btn-start {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff; border: none;
+    padding: 14px 40px; border-radius: 8px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    margin-top: 12px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-start:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30,60,114,0.4);
+  }
+  .btn-start:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* INFOS STAGIAIRE */
+  .stagiaire-bar {
+    background: #f0f4f9;
+    padding: 12px 32px;
+    border-bottom: 1px solid #e0e6ee;
+    font-size: 13px; color: #555;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .stagiaire-bar strong { color: #1e3c72; }
+
+  /* RAPPEL JURIDIQUE */
+  .rappel-juridique {
+    background: #f6f9fd;
+    border: 1px solid #d4dfee;
+    border-left: 4px solid #2a5298;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 12.5px; line-height: 1.55; color: #333;
+  }
+  .rappel-juridique h3 {
+    font-size: 13px; color: #1e3c72;
+    margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .rappel-juridique .article { margin-bottom: 6px; }
+  .rappel-juridique .article strong { color: #1e3c72; }
+  .rappel-juridique .puces { margin-top: 8px; padding-left: 18px; }
+  .rappel-juridique .puces li { margin-bottom: 3px; }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 24px; }
+  .progress-bar {
+    height: 8px; background: #e8edf3;
+    border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1e3c72, #2a5298);
+    width: 0%; transition: width 0.4s;
+  }
+  .progress-text {
+    margin-top: 8px; font-size: 12px; color: #666; text-align: right;
+  }
+
+  /* CARTES */
+  .situation-card {
+    border: 2px solid #e8edf3;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .situation-header {
+    padding: 14px 20px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .situation-header .badge {
+    background: rgba(255,255,255,0.25);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 10px;
+  }
+  .situation-card.qcm  .situation-header { background: linear-gradient(135deg, #1e3c72, #2a5298); }
+  .situation-card.tree .situation-header { background: linear-gradient(135deg, #6a4c93, #8e44ad); }
+
+  .situation-enonce {
+    background: #fafbfc;
+    padding: 18px 20px;
+    border-bottom: 1px solid #e8edf3;
+    font-size: 14px; line-height: 1.6; color: #333;
+  }
+  .situation-enonce strong { color: #1e3c72; }
+
+  .situation-body { padding: 20px; }
+
+  /* SOUS-QUESTION */
+  .sub-q {
+    margin-bottom: 22px;
+    padding-bottom: 22px;
+    border-bottom: 1px dashed #d4d9e0;
+  }
+  .sub-q:last-child {
+    margin-bottom: 0; padding-bottom: 0; border-bottom: none;
+  }
+  .sub-q-label {
+    font-size: 13px; font-weight: 700;
+    color: #1e3c72; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sub-q-label .dot {
+    display: inline-block;
+    background: #2a5298; color: #fff;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    text-align: center; line-height: 22px;
+    font-size: 11px; font-weight: 700;
+  }
+  .sub-q-text {
+    font-size: 14px; color: #444;
+    margin-bottom: 12px; line-height: 1.5;
+  }
+
+  /* RADIO */
+  .radio-list { display: grid; gap: 8px; }
+  .radio-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px;
+    border: 2px solid #d4d9e0;
+    border-radius: 8px; background: #fff;
+    cursor: pointer; transition: all 0.15s;
+    font-size: 13px; line-height: 1.5;
+    user-select: none;
+  }
+  .radio-item:hover:not(.locked) {
+    border-color: #2a5298; background: #f6f9fd;
+  }
+  .radio-marker {
+    width: 16px; height: 16px;
+    border: 2px solid #b0b7c1;
+    border-radius: 50%;
+    flex-shrink: 0; margin-top: 1px;
+    background: #fff; position: relative;
+    transition: all 0.15s;
+  }
+  .radio-item.selected { border-color: #2a5298; background: #eaf1f9; }
+  .radio-item.selected .radio-marker {
+    border-color: #2a5298; background: #2a5298;
+    box-shadow: inset 0 0 0 3px #fff;
+  }
+  .radio-item.correct { border-color: #28a745; background: #e8f5ec; }
+  .radio-item.correct .radio-marker { border-color: #28a745; background: #28a745; box-shadow: inset 0 0 0 3px #fff; }
+  .radio-item.wrong { border-color: #dc3545; background: #fdecec; }
+  .radio-item.wrong .radio-marker { border-color: #dc3545; background: #dc3545; box-shadow: inset 0 0 0 3px #fff; }
+
+  /* CASES À COCHER */
+  .check-list { display: grid; gap: 8px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px;
+    border: 2px solid #d4d9e0;
+    border-radius: 8px; background: #fff;
+    cursor: pointer; transition: all 0.15s;
+    font-size: 13px; line-height: 1.5; user-select: none;
+  }
+  .check-item:hover:not(.locked) { border-color: #2a5298; background: #f6f9fd; }
+  .check-marker {
+    width: 16px; height: 16px;
+    border: 2px solid #b0b7c1;
+    border-radius: 3px;
+    flex-shrink: 0; margin-top: 1px;
+    background: #fff; position: relative;
+    transition: all 0.15s;
+  }
+  .check-item.selected { border-color: #2a5298; background: #eaf1f9; }
+  .check-item.selected .check-marker { border-color: #2a5298; background: #2a5298; }
+  .check-item.selected .check-marker::after {
+    content: ""; position: absolute;
+    left: 3px; top: 0px;
+    width: 5px; height: 9px;
+    border: solid #fff; border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .check-item.correct { border-color: #28a745; background: #e8f5ec; }
+  .check-item.correct .check-marker { border-color: #28a745; background: #28a745; }
+  .check-item.correct .check-marker::after {
+    content: ""; position: absolute; left: 3px; top: 0px; width: 5px; height: 9px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .check-item.wrong { border-color: #dc3545; background: #fdecec; }
+  .check-item.wrong .check-marker { border-color: #dc3545; background: #dc3545; }
+  .check-item.wrong .check-marker::after {
+    content: "✕"; position: absolute; left: 1px; top: -3px;
+    color: #fff; font-size: 13px; font-weight: 700; line-height: 1;
+  }
+  .check-item.missed { border-color: #ffc107; background: #fff8e1; }
+  .check-item.missed .check-marker { border-color: #ffc107; background: #fff8e1; }
+  .check-item.missed .check-marker::after {
+    content: "?"; position: absolute; left: 4px; top: -2px;
+    color: #b07a00; font-size: 12px; font-weight: 800; line-height: 1;
+  }
+
+  /* ARBRE DE DÉCISION */
+  .tree-container {
+    background: #fafbfc;
+    border: 2px solid #e8edf3;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .tree-step {
+    background: #fff;
+    border: 2px solid #d4d9e0;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    position: relative;
+    transition: all 0.25s;
+  }
+  .tree-step.locked-step {
+    opacity: 0.5;
+    filter: grayscale(40%);
+  }
+  .tree-step.active {
+    border-color: #8e44ad;
+    box-shadow: 0 4px 14px rgba(142, 68, 173, 0.15);
+  }
+  .tree-step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .tree-step-num {
+    display: inline-block;
+    background: #8e44ad;
+    color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .tree-step-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e3c72;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .tree-step-question {
+    font-size: 14px;
+    color: #444;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .tree-options {
+    display: grid;
+    gap: 8px;
+  }
+  .tree-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 2px solid #d4d9e0;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13px;
+    line-height: 1.5;
+    user-select: none;
+  }
+  .tree-option:hover:not(.locked) {
+    border-color: #8e44ad;
+    background: #f8f4fb;
+  }
+  .tree-option.selected {
+    border-color: #8e44ad;
+    background: #f3e8f8;
+  }
+  .tree-option .tree-arrow {
+    color: #8e44ad;
+    font-weight: 700;
+    margin-left: auto;
+  }
+  .tree-option.correct { border-color: #28a745; background: #e8f5ec; }
+  .tree-option.wrong { border-color: #dc3545; background: #fdecec; }
+
+  /* Résultat final de l'arbre */
+  .tree-conclusion {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    display: none;
+  }
+  .tree-conclusion.show { display: block; }
+  .tree-conclusion.ok {
+    background: #e8f5ec;
+    border-left: 4px solid #28a745;
+    color: #155724;
+  }
+  .tree-conclusion.ko {
+    background: #fdecec;
+    border-left: 4px solid #dc3545;
+    color: #721c24;
+  }
+  .tree-conclusion strong { display: block; margin-bottom: 4px; }
+  .tree-path {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.55);
+    border-radius: 6px;
+    font-size: 12px;
+    font-style: italic;
+  }
+  .tree-path .arrow { color: #8e44ad; margin: 0 4px; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.55;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #e8f5ec; border-left: 4px solid #28a745; color: #155724; }
+  .feedback.ko { background: #fdecec; border-left: 4px solid #dc3545; color: #721c24; }
+  .feedback.partial { background: #fff8e1; border-left: 4px solid #ffc107; color: #856404; }
+  .feedback strong { display: block; margin-bottom: 4px; }
+  .feedback .memo {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 4px;
+    font-size: 12.5px;
+    font-style: italic;
+  }
+
+  /* BOUTONS */
+  .actions { margin-top: 24px; text-align: center; }
+  .btn-primary {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff; border: none;
+    padding: 14px 36px; border-radius: 8px;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer; margin: 6px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30,60,114,0.4);
+  }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary {
+    background: #fff; color: #2a5298;
+    border: 2px solid #2a5298;
+    padding: 12px 30px; border-radius: 8px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; margin: 6px;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover:not(:disabled) { background: #f0f4f9; }
+  .btn-secondary:disabled {
+    opacity: 0.4; cursor: not-allowed;
+    border-color: #aaa; color: #aaa;
+  }
+
+  /* RÉSULTAT */
+  .result-screen { text-align: center; padding: 24px 0; }
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  .score-circle.excellent { background: linear-gradient(135deg, #28a745, #20c997); }
+  .score-circle.good      { background: linear-gradient(135deg, #2a5298, #1e3c72); }
+  .score-circle.average   { background: linear-gradient(135deg, #f39c12, #e67e22); }
+  .score-circle.poor      { background: linear-gradient(135deg, #dc3545, #c0392b); }
+  .score-circle .score-value { font-size: 32px; font-weight: 800; }
+  .score-circle .score-label { font-size: 12px; opacity: 0.95; margin-top: 2px; }
+  .result-message {
+    font-size: 17px; font-weight: 600;
+    margin-bottom: 8px; color: #1e3c72;
+  }
+  .result-detail { color: #666; font-size: 14px; margin-bottom: 24px; }
+  .pdf-info {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px 16px; border-radius: 6px;
+    text-align: left; font-size: 13px;
+    color: #856404; margin: 20px 0;
+  }
+  .pdf-info strong { display: block; margin-bottom: 4px; }
+  .note {
+    background: #e7f3ff;
+    border-left: 4px solid #2a5298;
+    padding: 12px 16px; border-radius: 6px;
+    text-align: left; font-size: 13px;
+    color: #1e3c72; margin: 16px 0;
+    line-height: 1.5;
+  }
+
+  /* Récap détaillé */
+  .recap-block {
+    border-left: 4px solid #2a5298;
+    background: #fafbfc;
+    padding: 14px 16px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    text-align: left;
+  }
+  .recap-block .recap-title {
+    font-size: 13px; font-weight: 700;
+    color: #1e3c72; margin-bottom: 6px;
+  }
+  .recap-block .recap-line {
+    font-size: 12px; color: #444;
+    margin-bottom: 4px; line-height: 1.5;
+  }
+  .recap-block .recap-line .lbl { color: #666; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="chapter-tag">Module Recouvrement · Assignation au fond</div>
+    <h1>Exercice 4b — Mentions obligatoires & stratégie procédurale</h1>
+    <p>5 QCM sur l'art. 56 CPC + 1 arbre de décision · Choix de la voie procédurale</p>
+  </div>
+
+  <!-- ÉCRAN 1 : Identité -->
+  <div id="screen-identity" class="body">
+    <div class="identity-screen">
+      <h2>Avant de commencer</h2>
+      <p>Merci de renseigner vos informations pour personnaliser votre attestation.</p>
+      <div class="form-group">
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" placeholder="Votre nom de famille" autocomplete="family-name">
+      </div>
+      <div class="form-group">
+        <label for="prenom">Prénom</label>
+        <input type="text" id="prenom" placeholder="Votre prénom" autocomplete="given-name">
+      </div>
+      <button class="btn-start" id="btn-start" disabled onclick="startQuiz()">Commencer l'exercice</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 2 : Exercice -->
+  <div id="screen-quiz" style="display:none;">
+    <div class="stagiaire-bar">
+      <span>Stagiaire : <strong id="stagiaire-name"></strong></span>
+      <span id="date-quiz"></span>
+    </div>
+    <div class="body">
+
+      <!-- Encart rappel juridique -->
+      <div class="rappel-juridique">
+        <h3>📖 Rappel juridique — à consulter pendant tout l'exercice</h3>
+        <div class="article">
+          <strong>Art. 56 CPC</strong> — L'assignation contient à peine de nullité : <strong>1°</strong> les lieu, jour et heure de l'audience ; <strong>2°</strong> un exposé des moyens en fait et en droit ; <strong>3°</strong> la liste des pièces sur lesquelles la demande est fondée ; <strong>4°</strong> les modalités de comparution devant la juridiction et l'avertissement qu'à défaut, le défendeur s'expose à ce qu'un jugement soit rendu contre lui. Elle comprend également les mentions de l'art. 54 CPC.
+        </div>
+        <div class="article">
+          <strong>Art. 54 CPC</strong> — La demande initiale est formée par assignation ou par requête. Elle mentionne, <strong>à peine de nullité</strong> : indication de la juridiction, objet, identité des parties (1°–4°), et <strong>5°</strong> lorsqu'elle doit être précédée d'une tentative de conciliation, de médiation ou de procédure participative, les diligences entreprises ou la justification de la dispense.
+        </div>
+        <div class="article">
+          <strong>Art. 750-1 CPC</strong> — Tentative préalable obligatoire de résolution amiable pour les demandes ≤ <strong>5 000 €</strong> et les conflits de voisinage (rétabli par décret du 11 mai 2023). Sanction : <strong>irrecevabilité</strong> de la demande.
+        </div>
+        <ul class="puces">
+          <li>Exceptions : urgence manifeste, recours préalable obligatoire, motif légitime, indisponibilité des conciliateurs (délai > 3 mois).</li>
+          <li>Référé déjà conciliée ≠ dispense pour l'action au fond (Cass. 2e civ., 12 sept. 2024).</li>
+          <li>Cumul des demandes : c'est le total qui compte pour le seuil de 5 000 €.</li>
+        </ul>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-text" id="progress-text">0 / 6 réponses fournies</div>
+      </div>
+      <div id="situations-container"></div>
+      <div class="actions">
+        <button class="btn-primary" id="btn-validate" disabled onclick="validateQuiz()">Valider mes réponses</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 3 : Résultat -->
+  <div id="screen-result" style="display:none;">
+    <div class="stagiaire-bar">
+      <span>Stagiaire : <strong id="stagiaire-name-2"></strong></span>
+      <span id="date-quiz-2"></span>
+    </div>
+    <div class="body">
+      <div class="result-screen">
+        <div class="score-circle" id="score-circle">
+          <div class="score-value" id="score-value">0/6</div>
+          <div class="score-label" id="score-label">Score</div>
+        </div>
+        <div class="result-message" id="result-message"></div>
+        <div class="result-detail" id="result-detail"></div>
+
+        <div class="pdf-info">
+          <strong>⚠ Attention</strong>
+          Vous pouvez générer votre attestation au format PDF <u>une seule fois</u>. Après téléchargement, vous pourrez refaire l'exercice, mais aucun nouveau PDF ne pourra être généré.
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" id="btn-pdf" onclick="generatePDF()">📄 Télécharger mon attestation PDF</button>
+          <button class="btn-secondary" id="btn-restart" onclick="restartQuiz()">↻ Refaire l'exercice</button>
+        </div>
+
+        <div class="note" id="note-after-pdf" style="display:none;">
+          ✓ Votre PDF a été téléchargé. Vous pouvez refaire l'exercice si vous le souhaitez, mais le bouton de génération PDF est désormais désactivé pour cette session.
+        </div>
+
+        <div id="detailed-results" style="margin-top:30px; text-align:left;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   DONNÉES — 5 QCM + 1 ARBRE DE DÉCISION
+   ════════════════════════════════════════════════════════════ */
+const SITUATIONS = [
+  {
+    id: "qcm",
+    cssClass: "qcm",
+    label: "Partie 1 — QCM Mentions obligatoires & préalable amiable",
+    badge: "5 questions",
+    enonce: `Cette première partie évalue votre connaissance des <strong>mentions à peine de nullité</strong> de l'assignation (art. 54 et 56 CPC) et du régime de la <strong>tentative préalable amiable</strong> (art. 750-1 CPC). Répondez aux 5 questions dans l'ordre.`,
+    questions: [
+      {
+        type: "check",
+        label: "Q1",
+        text: "Parmi les mentions suivantes, lesquelles figurent dans l'assignation à peine de nullité au titre de l'article 56 CPC ? (plusieurs réponses possibles)",
+        options: [
+          "Les lieu, jour et heure de l'audience",
+          "Un exposé des moyens en fait et en droit",
+          "La liste des pièces sur lesquelles la demande est fondée",
+          "Le montant des honoraires d'avocat envisagés",
+          "Les modalités de comparution et l'avertissement en cas de non-comparution",
+          "L'identité et la profession des témoins éventuels"
+        ],
+        correctSet: [0, 1, 2, 4],
+        explanation: "Art. 56 CPC énumère limitativement quatre mentions à peine de nullité : (1) lieu, jour et heure de l'audience ; (2) exposé des moyens en fait et en droit ; (3) liste des pièces fondant la demande ; (4) modalités de comparution + avertissement. Le montant des honoraires n'a aucun caractère obligatoire (relation contractuelle privée avocat/client). L'identité des témoins n'est exigée qu'au stade de l'enquête éventuelle, pas dans l'acte introductif.",
+        memo: "💡 4 mentions au titre de l'art. 56, AUXQUELLES s'ajoutent celles de l'art. 54 (juridiction, objet, parties, préalable amiable)."
+      },
+      {
+        type: "radio",
+        label: "Q2",
+        text: "L'identification du défendeur personne morale (société) doit comporter, à peine de nullité :",
+        options: [
+          "Uniquement la dénomination sociale",
+          "La dénomination sociale, la forme, le siège social et l'organe qui la représente légalement",
+          "La dénomination sociale et le numéro SIRET, suffisants à l'identification",
+          "La dénomination sociale et le nom du président, à l'exclusion des autres mentions"
+        ],
+        correct: 1,
+        explanation: "Art. 54 CPC, 3° : pour les personnes morales, l'assignation mentionne à peine de nullité la forme, la dénomination, le siège social et l'organe qui la représente légalement (gérant, président, etc.). Le SIRET seul est insuffisant ; le nom du représentant seul l'est aussi. Une erreur ou omission d'une de ces mentions peut entraîner la nullité de l'assignation, sous réserve de la régularisation possible (vice de forme — art. 114 CPC).",
+        memo: "💡 4 informations obligatoires pour une personne morale : forme + dénomination + siège + représentant légal."
+      },
+      {
+        type: "radio",
+        label: "Q3",
+        text: "La nullité d'une assignation pour défaut d'une mention obligatoire (art. 56 CPC) est :",
+        options: [
+          "Une nullité de fond : irrégularité non régularisable",
+          "Une nullité de forme : régularisable, et soumise à la preuve d'un grief par celui qui l'invoque",
+          "Une cause d'inexistence de l'acte, soulevée d'office par le juge à tout moment",
+          "Une simple irrégularité sans conséquence, l'assignation produisant ses effets normalement"
+        ],
+        correct: 1,
+        explanation: "Le défaut de mention obligatoire prévue par l'art. 56 CPC constitue une nullité DE FORME (art. 112 et suivants CPC). Conséquences : (1) elle doit être invoquée par la partie qui s'en prévaut avant toute défense au fond ; (2) celui qui l'invoque doit prouver l'existence d'un grief (art. 114 al. 2 CPC) ; (3) elle est régularisable tant que le juge n'a pas statué. À distinguer des nullités de fond (capacité, pouvoir, défaut de mandat — art. 117 CPC) qui n'exigent pas de grief.",
+        memo: "💡 Nullité de forme = grief obligatoire + régularisation possible. Nullité de fond = automatique, sans grief."
+      },
+      {
+        type: "radio",
+        label: "Q4",
+        text: "Une société de recouvrement souhaite assigner un débiteur particulier pour une créance de 4 200 €. Doit-elle d'abord tenter une résolution amiable ?",
+        options: [
+          "Non, l'art. 750-1 CPC ne s'applique pas aux créances commerciales",
+          "Non, la mise en demeure adressée préalablement vaut tentative amiable",
+          "Oui, le seuil de 5 000 € est dépassé en sens inverse : la créance étant inférieure, la tentative préalable est obligatoire (sauf exception)",
+          "Oui, mais uniquement si le débiteur en fait la demande expresse"
+        ],
+        correct: 2,
+        explanation: "Art. 750-1 CPC (rétabli par décret du 11 mai 2023) impose une tentative préalable de résolution amiable (conciliation, médiation, procédure participative) pour les demandes dont le montant n'excède pas 5 000 €. La créance de 4 200 € entre dans ce champ. La mise en demeure unilatérale ne constitue PAS une tentative amiable au sens de l'art. 750-1 — il faut une démarche bilatérale (saisine d'un conciliateur de justice par exemple). Sanction du défaut : irrecevabilité d'office par le juge.",
+        memo: "⚠️ Une mise en demeure ≠ tentative amiable. Seules conciliation/médiation/procédure participative comptent."
+      },
+      {
+        type: "check",
+        label: "Q5",
+        text: "Parmi les situations suivantes, lesquelles dispensent légalement de la tentative préalable amiable ? (plusieurs réponses possibles)",
+        options: [
+          "Urgence manifeste",
+          "Indisponibilité de conciliateurs entraînant un délai > 3 mois pour la première réunion",
+          "Le débiteur a refusé par écrit toute discussion",
+          "Recours préalable obligatoire imposé par la loi",
+          "Le montant de la créance est égal à 5 000 € exactement",
+          "Litige relevant des dispositions du Code de la consommation visées à l'art. L. 314-26 (crédit conso/immobilier)"
+        ],
+        correctSet: [0, 1, 3, 5],
+        explanation: "Les dispenses prévues par la loi (art. 4 LPJ + 750-1 CPC) : (1) urgence manifeste ; (2) recours préalable obligatoire ; (3) motif légitime tenant aux circonstances ; (4) indisponibilité des conciliateurs avec délai > 3 mois (décret 11 mai 2023, qui a substitué ce délai au « manifestement excessif » antérieur) ; (5) tentative préalable de conciliation imposée par une autre disposition ; (6) litige relevant de l'art. L. 314-26 C. consom. Le refus unilatéral du débiteur n'est PAS une dispense légale (il faudrait au moins documenter une tentative). Pour le seuil : la dispense joue si la demande EXCÈDE 5 000 € ; à 5 000 € exactement, la tentative reste obligatoire (« n'excède pas »).",
+        memo: "💡 Le refus du débiteur ne suffit jamais — il faut une démarche initiée et documentée."
+      }
+    ]
+  },
+  {
+    id: "tree",
+    cssClass: "tree",
+    label: "Partie 2 — Arbre de décision · Quelle voie procédurale ?",
+    badge: "Parcours guidé",
+    enonce: `<strong>Contexte :</strong> votre service a obtenu mandat de recouvrer une créance pour le compte d'un client. La mise en demeure est restée infructueuse. Vous devez maintenant choisir la voie procédurale la plus pertinente.<br><br>Cliquez sur chaque option pour avancer dans l'arbre. Vous pourrez modifier vos choix tant que vous n'avez pas validé.`,
+    tree: {
+      // Configuration du scénario
+      scenarioContext: "Créance commerciale de 18 500 €, fondée sur une facture impayée. Contrat écrit signé. Débiteur connu, solvable, sérieusement contesté en raison d'une prétendue malfaçon (le débiteur a écrit pour contester la qualité de la prestation).",
+      steps: [
+        {
+          num: 1,
+          title: "Étape 1 — Nature de la créance",
+          question: "La créance est-elle CERTAINE (existence non contestée), LIQUIDE (montant chiffrable) et EXIGIBLE (échue) ?",
+          options: [
+            { id: "1A", text: "Oui, les 3 conditions sont remplies", correct: true },
+            { id: "1B", text: "Le montant n'est pas chiffrable précisément", correct: false, dead_end: "L'absence de créance liquide ferme la voie de l'IP comme du référé-provision. → Assignation au fond uniquement." },
+            { id: "1C", text: "La créance n'est pas encore échue", correct: false, dead_end: "Pas d'action de recouvrement possible avant l'échéance, sauf hypothèses très exceptionnelles (déchéance du terme)." }
+          ]
+        },
+        {
+          num: 2,
+          title: "Étape 2 — Cause de la créance",
+          question: "La créance a-t-elle une cause CONTRACTUELLE ou résulte-t-elle d'une obligation statutaire (cotisations, etc.) ?",
+          options: [
+            { id: "2A", text: "Oui, cause contractuelle (facture, contrat, bail...) ou statutaire", correct: true },
+            { id: "2B", text: "Non, cause délictuelle (responsabilité civile) ou alimentaire", correct: false, dead_end: "L'IP est exclue (art. 1405 CPC). Reste l'assignation au fond ou éventuellement le référé selon le degré d'urgence et l'absence de contestation sérieuse." }
+          ]
+        },
+        {
+          num: 3,
+          title: "Étape 3 — Existence d'une contestation sérieuse",
+          question: "Le débiteur a-t-il élevé une contestation susceptible de paraître SÉRIEUSE au juge (ex. malfaçon documentée, exception d'inexécution, dispute sur la qualité, contestation du contrat) ?",
+          options: [
+            { id: "3A", text: "Oui, le débiteur conteste sérieusement (par écrit, avec début de justification)", correct: true },
+            { id: "3B", text: "Non, aucune contestation ou contestation manifestement infondée", correct: false, dead_end: "Vous pourriez privilégier l'INJONCTION DE PAYER (rapidité, faible coût) ou le RÉFÉRÉ-PROVISION (en cas d'urgence). L'assignation au fond reste possible mais excessive ici." }
+          ]
+        },
+        {
+          num: 4,
+          title: "Étape 4 — Choix final de la voie",
+          question: "Compte tenu de la créance commerciale de 18 500 € avec contestation sérieuse, quelle voie retenez-vous ?",
+          options: [
+            { id: "4A", text: "Injonction de payer (art. 1405 et s. CPC)", correct: false, comment: "L'IP suppose l'absence de contestation prévisible. Un débiteur déjà contestataire fera quasi systématiquement opposition → la procédure se transforme en débat contradictoire avec perte de temps et de coût. Inadaptée." },
+            { id: "4B", text: "Référé-provision devant le président du tribunal", correct: false, comment: "Le référé-provision (art. 835 al. 2 CPC) suppose une obligation NON SÉRIEUSEMENT CONTESTABLE. Une contestation sérieuse du débiteur ferme cette voie : le juge des référés se déclarera incompétent. Inadaptée." },
+            { id: "4C", text: "Assignation au fond devant le tribunal de commerce", correct: true, comment: "VOIE RECOMMANDÉE. La contestation sérieuse oblige à un débat contradictoire complet sur le fond. Le tribunal de commerce est compétent (litige entre commerçants, créance commerciale). L'assignation devra respecter les mentions des art. 54 et 56 CPC. Pas d'obligation amiable préalable (créance > 5 000 €)." },
+            { id: "4D", text: "Saisie conservatoire suivie d'une action au fond", correct: false, comment: "La saisie conservatoire (art. L. 511-1 CPCE) suppose une créance fondée en son principe ET des circonstances mettant en péril son recouvrement. Le seul fait qu'il y ait contestation ne suffit pas — il faut un risque concret (insolvabilité, organisation d'insolvabilité). À envisager en complément si nécessaire, mais ce n'est pas la voie principale ici." }
+          ]
+        }
+      ],
+      // Chemin "parfait" qui aboutit à la bonne réponse stratégique
+      goldenPath: ["1A", "2A", "3A", "4C"]
+    }
+  }
+];
+
+/* Total questions : 5 QCM + 1 arbre = 6 */
+const TOTAL_Q = SITUATIONS.reduce((acc, s) => {
+  if (s.tree) return acc + 1;
+  return acc + s.questions.length;
+}, 0);
+
+/* ════════════════════════════════════════════════════════════
+   STATE
+   ════════════════════════════════════════════════════════════ */
+const state = {
+  nom: "",
+  prenom: "",
+  answers: {},      // { "0-0": idx ou [idx...] | "1-tree": ["1A","2A","3A","4C"] }
+  validated: false,
+  score: 0,
+  pdfGenerated: false,
+  dateQuiz: null
+};
+
+/* ════════════════════════════════════════════════════════════
+   IDENTITÉ
+   ════════════════════════════════════════════════════════════ */
+document.getElementById("nom").addEventListener("input", checkIdentity);
+document.getElementById("prenom").addEventListener("input", checkIdentity);
+
+function checkIdentity() {
+  const nom = document.getElementById("nom").value.trim();
+  const prenom = document.getElementById("prenom").value.trim();
+  document.getElementById("btn-start").disabled = !(nom.length > 0 && prenom.length > 0);
+}
+
+function startQuiz() {
+  state.nom = document.getElementById("nom").value.trim().toUpperCase();
+  state.prenom = document.getElementById("prenom").value.trim();
+  state.prenom = state.prenom.charAt(0).toUpperCase() + state.prenom.slice(1).toLowerCase();
+  state.dateQuiz = new Date();
+
+  const fullName = state.prenom + " " + state.nom;
+  document.getElementById("stagiaire-name").textContent = fullName;
+  document.getElementById("stagiaire-name-2").textContent = fullName;
+
+  const dateStr = state.dateQuiz.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  document.getElementById("date-quiz").textContent = dateStr;
+  document.getElementById("date-quiz-2").textContent = dateStr;
+
+  document.getElementById("screen-identity").style.display = "none";
+  document.getElementById("screen-quiz").style.display = "block";
+
+  renderSituations();
+}
+
+/* ════════════════════════════════════════════════════════════
+   RENDU
+   ════════════════════════════════════════════════════════════ */
+function renderSituations() {
+  const container = document.getElementById("situations-container");
+  let html = "";
+
+  SITUATIONS.forEach((sit, sIdx) => {
+    html += `
+      <div class="situation-card ${sit.cssClass}">
+        <div class="situation-header">
+          <span>${sit.label}</span>
+          <span class="badge">${sit.badge}</span>
+        </div>
+        <div class="situation-enonce">${sit.enonce}</div>
+        <div class="situation-body">
+    `;
+
+    // QUESTIONS QCM
+    if (sit.questions) {
+      sit.questions.forEach((q, qIdx) => {
+        const key = `${sIdx}-${qIdx}`;
+        html += `
+          <div class="sub-q">
+            <div class="sub-q-label"><span class="dot">${qIdx + 1}</span>${q.label}</div>
+            <div class="sub-q-text">${q.text}</div>
+        `;
+        if (q.type === "radio") {
+          html += `<div class="radio-list" id="list-${key}">`;
+          q.options.forEach((opt, oIdx) => {
+            html += `
+              <div class="radio-item" data-key="${key}" data-idx="${oIdx}" onclick="selectRadio('${key}', ${oIdx})">
+                <span class="radio-marker"></span>
+                <span>${opt}</span>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        } else { // check
+          html += `<div class="check-list" id="list-${key}">`;
+          q.options.forEach((opt, oIdx) => {
+            html += `
+              <div class="check-item" data-key="${key}" data-idx="${oIdx}" onclick="toggleCheck('${key}', ${oIdx})">
+                <span class="check-marker"></span>
+                <span>${opt}</span>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+        html += `<div class="feedback" id="fb-${key}"></div></div>`;
+      });
+    }
+
+    // ARBRE DE DÉCISION
+    if (sit.tree) {
+      const tkey = `${sIdx}-tree`;
+      html += `
+        <div class="sub-q">
+          <div class="sub-q-label"><span class="dot">T</span>Parcours décisionnel guidé</div>
+          <div class="sub-q-text" style="background:#f3e8f8;border-left:4px solid #8e44ad;padding:10px 12px;border-radius:6px;">
+            <strong style="color:#6a4c93;">Contexte du dossier :</strong> ${sit.tree.scenarioContext}
+          </div>
+
+          <div class="tree-container" id="tree-${tkey}">
+      `;
+      sit.tree.steps.forEach((step, stepIdx) => {
+        html += `
+          <div class="tree-step ${stepIdx === 0 ? 'active' : 'locked-step'}" data-key="${tkey}" data-step="${stepIdx}" id="step-${tkey}-${stepIdx}">
+            <div class="tree-step-header">
+              <span class="tree-step-num">${step.num}</span>
+              <span class="tree-step-title">${step.title}</span>
+            </div>
+            <div class="tree-step-question">${step.question}</div>
+            <div class="tree-options">
+        `;
+        step.options.forEach(opt => {
+          html += `
+            <div class="tree-option" data-key="${tkey}" data-step="${stepIdx}" data-optid="${opt.id}" onclick="selectTreeOption('${tkey}', ${stepIdx}, '${opt.id}')">
+              <span>${opt.text}</span>
+              ${opt.dead_end ? '<span class="tree-arrow">⊘</span>' : '<span class="tree-arrow">→</span>'}
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      });
+      html += `
+            <div class="tree-conclusion" id="tree-conclusion-${tkey}"></div>
+          </div>
+          <div class="feedback" id="fb-${tkey}"></div>
+        </div>
+      `;
+    }
+
+    html += `</div></div>`;
+  });
+
+  container.innerHTML = html;
+  updateProgress();
+}
+
+/* ════════════════════════════════════════════════════════════
+   SÉLECTION RADIO / CHECK
+   ════════════════════════════════════════════════════════════ */
+function selectRadio(key, oIdx) {
+  if (state.validated) return;
+  state.answers[key] = oIdx;
+  document.querySelectorAll(`.radio-item[data-key="${key}"]`).forEach(el => {
+    el.classList.toggle("selected", parseInt(el.dataset.idx) === oIdx);
+  });
+  updateProgress();
+}
+
+function toggleCheck(key, oIdx) {
+  if (state.validated) return;
+  if (!Array.isArray(state.answers[key])) state.answers[key] = [];
+  const arr = state.answers[key];
+  const i = arr.indexOf(oIdx);
+  if (i >= 0) arr.splice(i, 1); else arr.push(oIdx);
+  if (arr.length === 0) delete state.answers[key];
+
+  document.querySelectorAll(`.check-item[data-key="${key}"]`).forEach(el => {
+    const idx = parseInt(el.dataset.idx);
+    const isOn = state.answers[key] && state.answers[key].includes(idx);
+    el.classList.toggle("selected", isOn);
+  });
+  updateProgress();
+}
+
+/* ════════════════════════════════════════════════════════════
+   ARBRE DE DÉCISION
+   ════════════════════════════════════════════════════════════ */
+function selectTreeOption(tkey, stepIdx, optId) {
+  if (state.validated) return;
+
+  // Initialiser le tableau de réponses arbre si nécessaire
+  if (!Array.isArray(state.answers[tkey])) state.answers[tkey] = [];
+
+  // Mettre à jour la sélection courante de cette étape (et tronquer la suite si on change un choix antérieur)
+  state.answers[tkey][stepIdx] = optId;
+  state.answers[tkey] = state.answers[tkey].slice(0, stepIdx + 1);
+
+  // Trouver la situation et l'étape
+  const sit = SITUATIONS.find((s, i) => `${i}-tree` === tkey);
+  const sIdx = SITUATIONS.indexOf(sit);
+  const step = sit.tree.steps[stepIdx];
+  const chosen = step.options.find(o => o.id === optId);
+
+  // Marquer visuellement la sélection à cette étape, désélectionner les autres
+  document.querySelectorAll(`.tree-option[data-key="${tkey}"][data-step="${stepIdx}"]`).forEach(el => {
+    el.classList.toggle("selected", el.dataset.optid === optId);
+  });
+
+  // Verrouiller / reverrouiller les étapes suivantes selon le choix
+  const totalSteps = sit.tree.steps.length;
+  const conclusionEl = document.getElementById(`tree-conclusion-${tkey}`);
+  conclusionEl.classList.remove("show", "ok", "ko");
+  conclusionEl.innerHTML = "";
+
+  if (chosen.dead_end) {
+    // Dead-end : on bloque la suite et on affiche un avertissement immédiat (mais on ne valide pas l'arbre)
+    for (let i = stepIdx + 1; i < totalSteps; i++) {
+      document.getElementById(`step-${tkey}-${i}`).classList.add("locked-step");
+      document.getElementById(`step-${tkey}-${i}`).classList.remove("active");
+      // Désélectionner les options des étapes suivantes
+      document.querySelectorAll(`.tree-option[data-key="${tkey}"][data-step="${i}"]`).forEach(el => {
+        el.classList.remove("selected");
+      });
+    }
+    conclusionEl.classList.add("show", "ko");
+    conclusionEl.innerHTML = `
+      <strong>⊘ Voie sans issue dans ce scénario</strong>
+      ${chosen.dead_end}
+      <div style="margin-top:8px;font-size:12px;font-style:italic;">
+        Reprenez l'étape ${step.num} pour suivre le bon parcours correspondant au scénario du dossier.
+      </div>
+    `;
+    delete state.answers[tkey + "_complete"];
+  } else {
+    // Pas dead-end : activer l'étape suivante
+    if (stepIdx + 1 < totalSteps) {
+      for (let i = stepIdx + 1; i < totalSteps; i++) {
+        const el = document.getElementById(`step-${tkey}-${i}`);
+        if (i === stepIdx + 1) {
+          el.classList.remove("locked-step");
+          el.classList.add("active");
+        } else {
+          el.classList.add("locked-step");
+          el.classList.remove("active");
+        }
+      }
+    } else {
+      // Dernière étape franchie : marquer la complétion
+      state.answers[tkey + "_complete"] = true;
+    }
+  }
+
+  updateProgress();
+}
+
+function updateProgress() {
+  let count = 0;
+  SITUATIONS.forEach((sit, sIdx) => {
+    if (sit.questions) {
+      sit.questions.forEach((q, qIdx) => {
+        if (state.answers[`${sIdx}-${qIdx}`] !== undefined) count++;
+      });
+    }
+    if (sit.tree) {
+      const tkey = `${sIdx}-tree`;
+      const ans = state.answers[tkey];
+      if (ans && ans.length === sit.tree.steps.length && state.answers[tkey + "_complete"]) {
+        count++;
+      }
+    }
+  });
+
+  const pct = (count / TOTAL_Q) * 100;
+  document.getElementById("progress-fill").style.width = pct + "%";
+  document.getElementById("progress-text").textContent = `${count} / ${TOTAL_Q} réponse${count > 1 ? "s" : ""} fournie${count > 1 ? "s" : ""}`;
+  document.getElementById("btn-validate").disabled = (count !== TOTAL_Q);
+}
+
+/* ════════════════════════════════════════════════════════════
+   VALIDATION
+   ════════════════════════════════════════════════════════════ */
+function validateQuiz() {
+  if (state.validated) return;
+  state.validated = true;
+  let score = 0;
+
+  SITUATIONS.forEach((sit, sIdx) => {
+    // QCM
+    if (sit.questions) {
+      sit.questions.forEach((q, qIdx) => {
+        const key = `${sIdx}-${qIdx}`;
+        const ans = state.answers[key];
+        let isCorrect = false;
+
+        if (q.type === "radio") {
+          isCorrect = (ans === q.correct);
+          document.querySelectorAll(`.radio-item[data-key="${key}"]`).forEach(el => {
+            const idx = parseInt(el.dataset.idx);
+            el.classList.add("locked");
+            el.style.cursor = "default";
+            el.classList.remove("selected");
+            if (idx === q.correct) el.classList.add("correct");
+            else if (idx === ans) el.classList.add("wrong");
+          });
+        } else { // check : tout-ou-rien
+          const userSet = (ans || []).slice().sort();
+          const goodSet = q.correctSet.slice().sort();
+          isCorrect = (userSet.length === goodSet.length && userSet.every((v, i) => v === goodSet[i]));
+          document.querySelectorAll(`.check-item[data-key="${key}"]`).forEach(el => {
+            const idx = parseInt(el.dataset.idx);
+            el.classList.add("locked");
+            el.style.cursor = "default";
+            el.classList.remove("selected");
+            const inGood = q.correctSet.includes(idx);
+            const inUser = (ans || []).includes(idx);
+            if (inGood && inUser) el.classList.add("correct");
+            else if (!inGood && inUser) el.classList.add("wrong");
+            else if (inGood && !inUser) el.classList.add("missed");
+          });
+        }
+
+        if (isCorrect) score++;
+        const fb = document.getElementById(`fb-${key}`);
+        fb.classList.add("show");
+        if (isCorrect) {
+          fb.classList.add("ok");
+          fb.innerHTML = `<strong>✓ Bonne réponse</strong>${q.explanation}<div class="memo">${q.memo}</div>`;
+        } else if (q.type === "check" && (ans || []).some(x => q.correctSet.includes(x))) {
+          fb.classList.add("partial");
+          fb.innerHTML = `<strong>~ Réponse partielle (comptée comme incorrecte)</strong>${q.explanation}<br><em style="display:block;margin-top:6px;font-size:11px;">Légende : vert = bon choix, jaune = oubli, rouge = mauvais choix.</em><div class="memo">${q.memo}</div>`;
+        } else {
+          fb.classList.add("ko");
+          fb.innerHTML = `<strong>✗ Mauvaise réponse</strong>${q.explanation}<div class="memo">${q.memo}</div>`;
+        }
+      });
+    }
+
+    // ARBRE DE DÉCISION
+    if (sit.tree) {
+      const tkey = `${sIdx}-tree`;
+      const userPath = state.answers[tkey] || [];
+      const goldenPath = sit.tree.goldenPath;
+      const isCorrect = userPath.length === goldenPath.length
+                        && userPath.every((v, i) => v === goldenPath[i]);
+
+      // Verrouiller toutes les options de l'arbre + colorer les choix
+      sit.tree.steps.forEach((step, stepIdx) => {
+        document.querySelectorAll(`.tree-option[data-key="${tkey}"][data-step="${stepIdx}"]`).forEach(el => {
+          el.classList.add("locked");
+          el.style.cursor = "default";
+          const optId = el.dataset.optid;
+          const userChoice = userPath[stepIdx];
+          const goldenChoice = goldenPath[stepIdx];
+
+          el.classList.remove("selected");
+          if (optId === goldenChoice) el.classList.add("correct");
+          else if (optId === userChoice) el.classList.add("wrong");
+        });
+      });
+
+      // Construire le chemin lisible
+      const pathStr = userPath.map((id, i) => {
+        const opt = sit.tree.steps[i].options.find(o => o.id === id);
+        return opt ? opt.text : "?";
+      }).join(" → ");
+      const goldenStr = goldenPath.map((id, i) => {
+        const opt = sit.tree.steps[i].options.find(o => o.id === id);
+        return opt ? opt.text : "?";
+      }).join(" → ");
+
+      if (isCorrect) score++;
+      const fb = document.getElementById(`fb-${tkey}`);
+      fb.classList.add("show");
+      const conclEl = document.getElementById(`tree-conclusion-${tkey}`);
+
+      if (isCorrect) {
+        fb.classList.add("ok");
+        conclEl.classList.remove("ko");
+        conclEl.classList.add("show", "ok");
+        conclEl.innerHTML = `
+          <strong>✓ Parcours correct</strong>
+          Vous avez identifié la bonne voie procédurale pour ce dossier : <strong>assignation au fond devant le tribunal de commerce</strong>.
+          <div class="tree-path"><strong>Votre raisonnement :</strong><br>${pathStr}</div>
+        `;
+        fb.innerHTML = `<strong>✓ Stratégie procédurale validée</strong>
+          Vous avez correctement enchaîné les 4 étapes du raisonnement : créance c-l-e ✓, cause contractuelle ✓, contestation sérieuse ✓, donc assignation au fond.
+          <div class="memo">💡 Méthode reproductible : nature de la créance → cause → contestation → choix de voie. Ces 4 questions doivent être posées dans cet ordre pour chaque nouveau dossier.</div>`;
+      } else {
+        fb.classList.add("ko");
+        conclEl.classList.remove("ok");
+        conclEl.classList.add("show", "ko");
+        conclEl.innerHTML = `
+          <strong>✗ Parcours incorrect</strong>
+          Votre raisonnement vous a conduit à un mauvais choix de voie procédurale pour ce dossier.
+          <div class="tree-path"><strong>Votre parcours :</strong><br>${pathStr || "Parcours incomplet"}</div>
+          <div class="tree-path" style="background:#e8f5ec;color:#155724;"><strong>Parcours attendu :</strong><br>${goldenStr}</div>
+        `;
+        // Détailler où se trouve l'erreur
+        let firstError = -1;
+        for (let i = 0; i < goldenPath.length; i++) {
+          if (userPath[i] !== goldenPath[i]) { firstError = i; break; }
+        }
+        let errorDetail = "";
+        if (firstError >= 0) {
+          const step = sit.tree.steps[firstError];
+          const userOpt = step.options.find(o => o.id === userPath[firstError]);
+          if (userOpt && userOpt.comment) {
+            errorDetail = `<br><br><strong>Erreur à l'étape ${step.num} :</strong> ${userOpt.comment}`;
+          } else if (userOpt && userOpt.dead_end) {
+            errorDetail = `<br><br><strong>Erreur à l'étape ${step.num} :</strong> ${userOpt.dead_end}`;
+          }
+        }
+        fb.innerHTML = `<strong>✗ Stratégie procédurale incorrecte</strong>
+          La bonne voie était l'<strong>assignation au fond devant le tribunal de commerce</strong>, car la créance commerciale présente une contestation sérieuse qui ferme les voies rapides (IP, référé-provision).${errorDetail}
+          <div class="memo">💡 Méthode à retenir : 4 questions dans l'ordre — créance c-l-e ? cause contractuelle ? contestation sérieuse ? → voie adaptée.</div>`;
+      }
+    }
+  });
+
+  state.score = score;
+  showResults();
+}
+
+function showResults() {
+  document.getElementById("screen-quiz").style.display = "none";
+  document.getElementById("screen-result").style.display = "block";
+
+  const score = state.score;
+  const total = TOTAL_Q;
+  const pct = (score / total) * 100;
+
+  document.getElementById("score-value").textContent = `${score}/${total}`;
+
+  const circle = document.getElementById("score-circle");
+  const msg = document.getElementById("result-message");
+  const detail = document.getElementById("result-detail");
+  circle.className = "score-circle";
+
+  if (pct >= 90) {
+    circle.classList.add("excellent");
+    msg.textContent = "Excellent !";
+    detail.textContent = "Vous maîtrisez les mentions obligatoires de l'assignation et la stratégie procédurale du choix de voie. Vous êtes prêt(e) à rédiger des assignations en autonomie.";
+  } else if (pct >= 70) {
+    circle.classList.add("good");
+    msg.textContent = "Bon résultat";
+    detail.textContent = "Bonne maîtrise globale. Quelques points de vigilance à consolider, notamment sur les exceptions au préalable amiable ou la distinction nullité de forme / de fond.";
+  } else if (pct >= 50) {
+    circle.classList.add("average");
+    msg.textContent = "Résultat moyen";
+    detail.textContent = "Acquis partiels. Une révision du cours sur les art. 54, 56 et 750-1 CPC est recommandée avant la pratique.";
+  } else {
+    circle.classList.add("poor");
+    msg.textContent = "Insuffisant";
+    detail.textContent = "Reprenez le chapitre sur l'assignation au fond, en particulier les mentions à peine de nullité et le choix de voie procédurale, puis refaites l'exercice.";
+  }
+
+  // récap détaillé
+  let dHtml = '<h3 style="font-size:15px;color:#1e3c72;margin-bottom:14px;">Récapitulatif</h3>';
+  SITUATIONS.forEach((sit, sIdx) => {
+    let sitOk = 0;
+    let sitTotal = 0;
+    const items = [];
+
+    if (sit.questions) {
+      sit.questions.forEach((q, qIdx) => {
+        sitTotal++;
+        const key = `${sIdx}-${qIdx}`;
+        const ans = state.answers[key];
+        let ok = false;
+        if (q.type === "radio") ok = (ans === q.correct);
+        else {
+          const userSet = (ans || []).slice().sort();
+          const goodSet = q.correctSet.slice().sort();
+          ok = (userSet.length === goodSet.length && userSet.every((v, i) => v === goodSet[i]));
+        }
+        if (ok) sitOk++;
+        items.push({ ok, label: q.label, text: q.text });
+      });
+    }
+
+    if (sit.tree) {
+      sitTotal++;
+      const tkey = `${sIdx}-tree`;
+      const userPath = state.answers[tkey] || [];
+      const goldenPath = sit.tree.goldenPath;
+      const ok = userPath.length === goldenPath.length
+                 && userPath.every((v, i) => v === goldenPath[i]);
+      if (ok) sitOk++;
+      items.push({ ok, label: "Arbre de décision", text: "Choix de voie procédurale (4 étapes)" });
+    }
+
+    const color = sitOk === sitTotal ? "#28a745" : (sitOk === 0 ? "#dc3545" : "#f39c12");
+    dHtml += `
+      <div class="recap-block" style="border-left-color:${color};">
+        <div class="recap-title">${sit.label} — ${sitOk}/${sitTotal}</div>
+    `;
+    items.forEach(it => {
+      const icon = it.ok ? "✓" : "✗";
+      const iconColor = it.ok ? "#28a745" : "#dc3545";
+      dHtml += `<div class="recap-line"><span style="color:${iconColor};font-weight:700;">${icon}</span> <span class="lbl">${it.label}</span> — ${it.text}</div>`;
+    });
+    dHtml += `</div>`;
+  });
+  document.getElementById("detailed-results").innerHTML = dHtml;
+}
+
+/* ════════════════════════════════════════════════════════════
+   PDF
+   ════════════════════════════════════════════════════════════ */
+function generatePDF() {
+  if (state.pdfGenerated) return;
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 18;
+  let y = 0;
+
+  const addFooter = () => {
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.text(`Page ${i} / ${totalPages}  —  Module Recouvrement — Exercice 4b Assignation au fond`, pageW / 2, pageH - 8, { align: "center" });
+    }
+  };
+
+  const ensureSpace = (needed) => {
+    if (y + needed > pageH - 20) {
+      doc.addPage();
+      y = margin;
+    }
+  };
+
+  // ── Bandeau en-tête ────────────────────────────────
+  doc.setFillColor(30, 60, 114);
+  doc.rect(0, 0, pageW, 38, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.text("MODULE RECOUVREMENT — ASSIGNATION AU FOND", margin, 14);
+  doc.setFontSize(16);
+  doc.text("Attestation — Exercice 4b « Mentions & stratégie »", margin, 24);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text("Mentions art. 56 CPC · Préalable amiable · Choix de voie", margin, 32);
+
+  y = 50;
+
+  // ── Identité ────────────────────────────────────────
+  doc.setFillColor(240, 244, 249);
+  doc.rect(margin, y, pageW - 2 * margin, 26, "F");
+  doc.setTextColor(30, 60, 114);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.text("Stagiaire", margin + 4, y + 7);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(40, 40, 40);
+  doc.setFontSize(12);
+  doc.text(`${state.prenom} ${state.nom}`, margin + 4, y + 15);
+  doc.setFontSize(9);
+  doc.setTextColor(100, 100, 100);
+  const dateStr = state.dateQuiz.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  const timeStr = state.dateQuiz.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  doc.text(`Exercice réalisé le ${dateStr} à ${timeStr}`, margin + 4, y + 22);
+
+  y += 36;
+
+  // ── Score global ────────────────────────────────────
+  const pct = Math.round((state.score / TOTAL_Q) * 100);
+  let scoreColor = [220, 53, 69], scoreLabel = "Insuffisant";
+  if (pct >= 90) { scoreColor = [40, 167, 69]; scoreLabel = "Excellent"; }
+  else if (pct >= 70) { scoreColor = [30, 60, 114]; scoreLabel = "Bon résultat"; }
+  else if (pct >= 50) { scoreColor = [243, 156, 18]; scoreLabel = "Moyen"; }
+
+  doc.setFillColor(...scoreColor);
+  doc.rect(margin, y, pageW - 2 * margin, 28, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.text(`${state.score} / ${TOTAL_Q}`, margin + 6, y + 13);
+  doc.setFontSize(11);
+  doc.text(`(${pct}%)`, margin + 6, y + 22);
+  doc.setFontSize(13);
+  doc.text(scoreLabel, pageW - margin - 6, y + 17, { align: "right" });
+
+  y += 38;
+
+  // ── Détail ──────────────────────────────────────────
+  const sitColors = { qcm: [30, 60, 114], tree: [142, 68, 173] };
+
+  SITUATIONS.forEach((sit, sIdx) => {
+    ensureSpace(20);
+    const c = sitColors[sit.cssClass] || [30, 60, 114];
+    doc.setFillColor(...c);
+    doc.rect(margin, y, pageW - 2 * margin, 9, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.text(sit.label, margin + 4, y + 6.2);
+    doc.setFontSize(9);
+    doc.text(sit.badge, pageW - margin - 4, y + 6.2, { align: "right" });
+    y += 12;
+
+    // QCM
+    if (sit.questions) {
+      sit.questions.forEach((q, qIdx) => {
+        const key = `${sIdx}-${qIdx}`;
+        const ans = state.answers[key];
+        let isCorrect = false, userTxt = "—", goodTxt = "";
+
+        if (q.type === "radio") {
+          isCorrect = (ans === q.correct);
+          userTxt = (ans !== undefined) ? q.options[ans] : "—";
+          goodTxt = q.options[q.correct];
+        } else {
+          const userSet = (ans || []).slice().sort();
+          const goodSet = q.correctSet.slice().sort();
+          isCorrect = (userSet.length === goodSet.length && userSet.every((v, i) => v === goodSet[i]));
+          userTxt = (ans && ans.length) ? ans.map(i => "• " + q.options[i]).join("\n") : "—";
+          goodTxt = q.correctSet.map(i => "• " + q.options[i]).join("\n");
+        }
+
+        const labelLines = doc.splitTextToSize(`${q.label} — ${q.text}`, pageW - 2 * margin - 8);
+        const userLines = doc.splitTextToSize(userTxt, pageW - 2 * margin - 10);
+        const goodLines = doc.splitTextToSize(goodTxt, pageW - 2 * margin - 10);
+        const explLines = doc.splitTextToSize(q.explanation, pageW - 2 * margin - 10);
+        const blockH = 7 + labelLines.length * 4 + 5 + userLines.length * 4 + 5 + goodLines.length * 4 + 5 + explLines.length * 4 + 6;
+
+        ensureSpace(blockH);
+
+        doc.setFillColor(isCorrect ? 40 : 220, isCorrect ? 167 : 53, isCorrect ? 69 : 69);
+        doc.rect(margin, y, 2, blockH - 3, "F");
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10);
+        doc.setTextColor(isCorrect ? 21 : 114, isCorrect ? 87 : 28, isCorrect ? 36 : 36);
+        doc.text(isCorrect ? "[OK]" : "[X]", margin + 5, y + 5);
+        doc.setTextColor(60, 60, 60);
+        doc.text(labelLines, margin + 16, y + 5);
+        let yy = y + 5 + labelLines.length * 4 + 2;
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(100, 100, 100);
+        doc.text("Votre réponse :", margin + 5, yy);
+        yy += 4;
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(60, 60, 60);
+        doc.text(userLines, margin + 8, yy);
+        yy += userLines.length * 4 + 2;
+
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(40, 100, 60);
+        doc.text("Bonne réponse :", margin + 5, yy);
+        yy += 4;
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(40, 100, 60);
+        doc.text(goodLines, margin + 8, yy);
+        yy += goodLines.length * 4 + 2;
+
+        doc.setFont("helvetica", "italic");
+        doc.setFontSize(9);
+        doc.setTextColor(90, 90, 90);
+        doc.text(explLines, margin + 5, yy);
+
+        y += blockH;
+      });
+    }
+
+    // ARBRE
+    if (sit.tree) {
+      const tkey = `${sIdx}-tree`;
+      const userPath = state.answers[tkey] || [];
+      const goldenPath = sit.tree.goldenPath;
+      const isCorrect = userPath.length === goldenPath.length
+                        && userPath.every((v, i) => v === goldenPath[i]);
+
+      const userTxt = userPath.length
+        ? userPath.map((id, i) => {
+            const opt = sit.tree.steps[i].options.find(o => o.id === id);
+            return "Étape " + (i+1) + " : " + (opt ? opt.text : "?");
+          }).join("\n")
+        : "—";
+      const goldenTxt = goldenPath.map((id, i) => {
+        const opt = sit.tree.steps[i].options.find(o => o.id === id);
+        return "Étape " + (i+1) + " : " + (opt ? opt.text : "?");
+      }).join("\n");
+      const expl = "Méthode à 4 questions dans l'ordre : (1) créance certaine, liquide et exigible ? (2) cause contractuelle ou statutaire ? (3) contestation sérieuse du débiteur ? (4) voie procédurale adaptée. Avec contestation sérieuse, IP et référé-provision sont fermés : l'assignation au fond s'impose.";
+
+      const labelLines = doc.splitTextToSize("Arbre de décision — Choix de voie procédurale", pageW - 2 * margin - 8);
+      const userLines = doc.splitTextToSize(userTxt, pageW - 2 * margin - 10);
+      const goodLines = doc.splitTextToSize(goldenTxt, pageW - 2 * margin - 10);
+      const explLines = doc.splitTextToSize(expl, pageW - 2 * margin - 10);
+      const blockH = 7 + labelLines.length * 4 + 5 + userLines.length * 4 + 5 + goodLines.length * 4 + 5 + explLines.length * 4 + 6;
+
+      ensureSpace(blockH);
+
+      doc.setFillColor(isCorrect ? 40 : 220, isCorrect ? 167 : 53, isCorrect ? 69 : 69);
+      doc.rect(margin, y, 2, blockH - 3, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10);
+      doc.setTextColor(isCorrect ? 21 : 114, isCorrect ? 87 : 28, isCorrect ? 36 : 36);
+      doc.text(isCorrect ? "[OK]" : "[X]", margin + 5, y + 5);
+      doc.setTextColor(60, 60, 60);
+      doc.text(labelLines, margin + 16, y + 5);
+      let yy = y + 5 + labelLines.length * 4 + 2;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(100, 100, 100);
+      doc.text("Votre parcours :", margin + 5, yy);
+      yy += 4;
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(60, 60, 60);
+      doc.text(userLines, margin + 8, yy);
+      yy += userLines.length * 4 + 2;
+
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(40, 100, 60);
+      doc.text("Parcours attendu :", margin + 5, yy);
+      yy += 4;
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(40, 100, 60);
+      doc.text(goodLines, margin + 8, yy);
+      yy += goodLines.length * 4 + 2;
+
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(9);
+      doc.setTextColor(90, 90, 90);
+      doc.text(explLines, margin + 5, yy);
+
+      y += blockH;
+    }
+
+    y += 4;
+  });
+
+  addFooter();
+
+  const safe = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, "_");
+  const dateFile = state.dateQuiz.toISOString().slice(0, 10);
+  const filename = `Exercice_4b_Assignation_Fond_${safe(state.nom)}_${safe(state.prenom)}_${dateFile}.pdf`;
+
+  doc.save(filename);
+
+  state.pdfGenerated = true;
+  document.getElementById("btn-pdf").disabled = true;
+  document.getElementById("btn-pdf").textContent = "✓ PDF déjà téléchargé";
+  document.getElementById("note-after-pdf").style.display = "block";
+}
+
+/* ════════════════════════════════════════════════════════════
+   REFAIRE
+   ════════════════════════════════════════════════════════════ */
+function restartQuiz() {
+  state.answers = {};
+  state.validated = false;
+  state.score = 0;
+  state.dateQuiz = new Date();
+
+  const dateStr = state.dateQuiz.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+  document.getElementById("date-quiz").textContent = dateStr;
+  document.getElementById("date-quiz-2").textContent = dateStr;
+
+  document.getElementById("screen-result").style.display = "none";
+  document.getElementById("screen-quiz").style.display = "block";
+
+  renderSituations();
+}
+</script>
+
+</body>
+</html>
