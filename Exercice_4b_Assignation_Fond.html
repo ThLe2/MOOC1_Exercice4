@@ -551,7 +551,7 @@
         </div>
         <ul class="puces">
           <li>Exceptions : urgence manifeste, recours préalable obligatoire, motif légitime, indisponibilité des conciliateurs (délai > 3 mois).</li>
-          <li>Référé déjà conciliée ≠ dispense pour l'action au fond (Cass. 2e civ., 12 sept. 2024).</li>
+          <li>Les litiges de crédit à la consommation sont dispensés de tentative amiable (loi du 18 novembre 2016, art. 4).</li>
           <li>Cumul des demandes : c'est le total qui compte pour le seuil de 5 000 €.</li>
         </ul>
       </div>
@@ -633,7 +633,7 @@ const SITUATIONS = [
       {
         type: "radio",
         label: "Q2",
-        text: "L'identification du défendeur personne morale (société) doit comporter, à peine de nullité :",
+        text: "Lorsque le demandeur est une personne morale (société), l'assignation doit indiquer, à peine de nullité :",
         options: [
           "Uniquement la dénomination sociale",
           "La dénomination sociale, la forme, le siège social et l'organe qui la représente légalement",
@@ -641,7 +641,7 @@ const SITUATIONS = [
           "La dénomination sociale et le nom du président, à l'exclusion des autres mentions"
         ],
         correct: 1,
-        explanation: "Art. 54 CPC, 3° : pour les personnes morales, l'assignation mentionne à peine de nullité la forme, la dénomination, le siège social et l'organe qui la représente légalement (gérant, président, etc.). Le SIRET seul est insuffisant ; le nom du représentant seul l'est aussi. Une erreur ou omission d'une de ces mentions peut entraîner la nullité de l'assignation, sous réserve de la régularisation possible (vice de forme — art. 114 CPC).",
+        explanation: "Art. 54, 3° CPC : pour une société demanderesse, l'assignation indique sa forme, sa dénomination, son siège social et l'organe qui la représente légalement. Pour une société défenderesse, l'article 648 exige sa dénomination et son siège social. Une omission est un vice de forme : l'adversaire doit prouver un grief (art. 114 CPC).",
         memo: "💡 4 informations obligatoires pour une personne morale : forme + dénomination + siège + représentant légal."
       },
       {
@@ -661,15 +661,15 @@ const SITUATIONS = [
       {
         type: "radio",
         label: "Q4",
-        text: "Une société de recouvrement souhaite assigner un débiteur particulier pour une créance de 4 200 €. Doit-elle d'abord tenter une résolution amiable ?",
+        text: "Une société souhaite assigner un particulier devant le tribunal judiciaire pour une facture impayée de 4 200 € (hors crédit à la consommation). Doit-elle d'abord tenter une résolution amiable ?",
         options: [
           "Non, l'art. 750-1 CPC ne s'applique pas aux créances commerciales",
           "Non, la mise en demeure adressée préalablement vaut tentative amiable",
-          "Oui, le seuil de 5 000 € est dépassé en sens inverse : la créance étant inférieure, la tentative préalable est obligatoire (sauf exception)",
+          "Oui : la demande ne dépasse pas 5 000 €, la tentative préalable est obligatoire (sauf exception)",
           "Oui, mais uniquement si le débiteur en fait la demande expresse"
         ],
         correct: 2,
-        explanation: "Art. 750-1 CPC (rétabli par décret du 11 mai 2023) impose une tentative préalable de résolution amiable (conciliation, médiation, procédure participative) pour les demandes dont le montant n'excède pas 5 000 €. La créance de 4 200 € entre dans ce champ. La mise en demeure unilatérale ne constitue PAS une tentative amiable au sens de l'art. 750-1 — il faut une démarche bilatérale (saisine d'un conciliateur de justice par exemple). Sanction du défaut : irrecevabilité d'office par le juge.",
+        explanation: "L'article 750-1 CPC impose une tentative de conciliation, de médiation ou de procédure participative pour les demandes qui ne dépassent pas 5 000 €, à peine d'irrecevabilité. Une mise en demeure ne suffit pas. Les litiges de crédit à la consommation en sont exclus (loi n° 2016-1547 du 18 nov. 2016, art. 4, et art. L. 314-26 C. conso.).",
         memo: "⚠️ Une mise en demeure ≠ tentative amiable. Seules conciliation/médiation/procédure participative comptent."
       },
       {
@@ -685,7 +685,7 @@ const SITUATIONS = [
           "Litige relevant des dispositions du Code de la consommation visées à l'art. L. 314-26 (crédit conso/immobilier)"
         ],
         correctSet: [0, 1, 3, 5],
-        explanation: "Les dispenses prévues par la loi (art. 4 LPJ + 750-1 CPC) : (1) urgence manifeste ; (2) recours préalable obligatoire ; (3) motif légitime tenant aux circonstances ; (4) indisponibilité des conciliateurs avec délai > 3 mois (décret 11 mai 2023, qui a substitué ce délai au « manifestement excessif » antérieur) ; (5) tentative préalable de conciliation imposée par une autre disposition ; (6) litige relevant de l'art. L. 314-26 C. consom. Le refus unilatéral du débiteur n'est PAS une dispense légale (il faudrait au moins documenter une tentative). Pour le seuil : la dispense joue si la demande EXCÈDE 5 000 € ; à 5 000 € exactement, la tentative reste obligatoire (« n'excède pas »).",
+        explanation: "L'article 750-1 CPC prévoit cinq dispenses : demande d'homologation d'un accord ; recours préalable imposé ; motif légitime (urgence manifeste, circonstances rendant la tentative impossible, décision non contradictoire, première réunion de conciliation au-delà de trois mois) ; conciliation préalable déjà prévue par un texte particulier ; échec d'une procédure simplifiée de recouvrement des petites créances. La loi du 18 novembre 2016 (art. 4) exclut aussi les litiges visés à l'article L. 314-26 C. conso. Le refus du débiteur n'est pas une dispense. À 5 000 € exactement, la tentative reste obligatoire.",
         memo: "💡 Le refus du débiteur ne suffit jamais — il faut une démarche initiée et documentée."
       }
     ]
@@ -725,7 +725,7 @@ const SITUATIONS = [
           question: "Le débiteur a-t-il élevé une contestation susceptible de paraître SÉRIEUSE au juge (ex. malfaçon documentée, exception d'inexécution, dispute sur la qualité, contestation du contrat) ?",
           options: [
             { id: "3A", text: "Oui, le débiteur conteste sérieusement (par écrit, avec début de justification)", correct: true },
-            { id: "3B", text: "Non, aucune contestation ou contestation manifestement infondée", correct: false, dead_end: "Vous pourriez privilégier l'INJONCTION DE PAYER (rapidité, faible coût) ou le RÉFÉRÉ-PROVISION (en cas d'urgence). L'assignation au fond reste possible mais excessive ici." }
+            { id: "3B", text: "Non, aucune contestation ou contestation manifestement infondée", correct: false, dead_end: "Vous pourriez privilégier l'INJONCTION DE PAYER (rapidité, faible coût) ou le RÉFÉRÉ-PROVISION (sans urgence à prouver). L'assignation au fond reste possible mais excessive ici." }
           ]
         },
         {
@@ -734,7 +734,7 @@ const SITUATIONS = [
           question: "Compte tenu de la créance commerciale de 18 500 € avec contestation sérieuse, quelle voie retenez-vous ?",
           options: [
             { id: "4A", text: "Injonction de payer (art. 1405 et s. CPC)", correct: false, comment: "L'IP suppose l'absence de contestation prévisible. Un débiteur déjà contestataire fera quasi systématiquement opposition → la procédure se transforme en débat contradictoire avec perte de temps et de coût. Inadaptée." },
-            { id: "4B", text: "Référé-provision devant le président du tribunal", correct: false, comment: "Le référé-provision (art. 835 al. 2 CPC) suppose une obligation NON SÉRIEUSEMENT CONTESTABLE. Une contestation sérieuse du débiteur ferme cette voie : le juge des référés se déclarera incompétent. Inadaptée." },
+            { id: "4B", text: "Référé-provision devant le président du tribunal", correct: false, comment: "Le référé-provision (art. 835 al. 2 CPC) suppose une obligation NON SÉRIEUSEMENT CONTESTABLE. Une contestation sérieuse du débiteur ferme cette voie : le juge des référés dira qu'il n'y a pas lieu à référé. Inadaptée." },
             { id: "4C", text: "Assignation au fond devant le tribunal de commerce", correct: true, comment: "VOIE RECOMMANDÉE. La contestation sérieuse oblige à un débat contradictoire complet sur le fond. Le tribunal de commerce est compétent (litige entre commerçants, créance commerciale). L'assignation devra respecter les mentions des art. 54 et 56 CPC. Pas d'obligation amiable préalable (créance > 5 000 €)." },
             { id: "4D", text: "Saisie conservatoire suivie d'une action au fond", correct: false, comment: "La saisie conservatoire (art. L. 511-1 CPCE) suppose une créance fondée en son principe ET des circonstances mettant en péril son recouvrement. Le seul fait qu'il y ait contestation ne suffit pas — il faut un risque concret (insolvabilité, organisation d'insolvabilité). À envisager en complément si nécessaire, mais ce n'est pas la voie principale ici." }
           ]
